@@ -1,0 +1,51 @@
+name: teams.yaml --> GitHub sync
+
+on:
+  push:
+    branches: [main]
+    paths: ["teams.yaml"]
+  workflow_dispatch:
+
+concurrency:
+  group: team-sync-${{ github.repository }}
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  apply:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Mint GitHub App token
+        id: app-token
+        uses: actions/create-github-app-token@v2
+        with:
+          app-id: ${{ secrets.GH_APP_ID }}
+          private-key: ${{ secrets.GH_APP_PRIVATE_KEY }}
+          owner: ${{ github.repository_owner }}
+
+      - name: Apply teams.yaml (with username invites + invite_sent)
+        id: apply
+        env:
+          ORG: ${{ github.repository_owner }}
+          TOKEN: ${{ steps.app-token.outputs.token }}
+        run: |
+          python -m pip install --quiet --upgrade pip
+          python -m pip install --quiet pyyaml requests
+
+          python scripts/yaml_to_github.py
+
+      - name: Commit and push invite_sent update (if changed)
+        if: steps.apply.outputs.teams_yaml_changed == 'true'
+        run: |
+          git config --global user.name "github-actions[bot]"
+          git config --global user.email "github-actions[bot]@users.noreply.github.com"
+          git add teams.yaml
+          git commit -m "chore: update invite_sent in teams.yaml" \
+            -m "" \
+            -m "Automated update of the invite_sent block (pending org invites status)." \
+            -m "Note: the invite_sent section is machine-managed."
+          git push

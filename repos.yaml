@@ -1,0 +1,28 @@
+# AUTOMATICALLY UPDATED — DO NOT EDIT THE PERMISSIONS SECTION MANUALLY
+# This file tracks write-level (and above) permissions for selected repositories.
+# 
+# To track a repository, add it to the tracked_repos list below.
+# The permissions section is automatically updated by the workflow.
+
+tracked_repos:
+- team-management
+- mock_repo
+permissions:
+- team-management:
+    admin:
+      teams:
+      - admin
+      users:
+      - lubianat
+    triage:
+      teams:
+      - test
+- mock_repo:
+    admin:
+      teams:
+      - admin
+      users:
+      - lubianat
+    write:
+      users:
+      - gouttegd
